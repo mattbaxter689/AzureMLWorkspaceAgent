@@ -34,7 +34,7 @@ Making sure to specify your resource group and workspace name from Azure Machine
 cd infra
 cp terraform.tfvars.example terraform.tfvars   # fill in subscription + workspace names
 export TF_VAR_gemini_api_key=...               # not written to disk
-export TF_VAR_api_key=$(openssl rand -hex 32)  # clients send this as a Bearer token; save it
+export TF_VAR_api_key=$(openssl rand -hex 32)  # clients send this as a Bearer token; save it. If you have generated this previously, DO NOT RUN THIS. Instead just paste in your API key
 az login
 terraform init
 terraform apply                                 # app_image is unset, so no Container App yet
