@@ -20,7 +20,7 @@ export const createModelAssetTools = ({ azureCtx }: ToolDeps) => ({
 
     getLatestModelAsset: tool({
         description:
-            "Fetches information for the specified model asset in the current workspace. Do not use this for model assets",
+            "Fetches information for the specified model asset in the current workspace. Do not use this for data assets",
         inputSchema: getLatestModelAssetSchema,
         outputSchema: modelAssetSchema,
         execute: (params) => handleGetLatestModelAsset(azureCtx, params),
