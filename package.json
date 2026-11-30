@@ -11,7 +11,7 @@
     "format": "prettier --write \"src/**/*.ts\"",
     "start:prod": "bun run src/index.ts",
     "typecheck": "tsc --noEmit",
-    "format:check": "prettier --check \"src/**/*.ts\""
+    "format:check": "prettier --check \"src/**/*.ts\" --write"
   },
   "peerDependencies": {
     "typescript": "^7"

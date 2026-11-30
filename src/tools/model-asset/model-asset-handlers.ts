@@ -40,15 +40,8 @@ export async function handleListModelAssets(ctx: AzureCtx): Promise<ListModelAss
 }
 
 // Fetches information on a single specified asset in the workspace
-export async function handleGetLatestModelAsset(
-    ctx: AzureCtx,
-    name: string,
-): Promise<ModelAsset> {
-    const model = await ctx.client.modelContainers.get(
-        ctx.resourceGroup,
-        ctx.workspaceName,
-        name,
-    );
+export async function handleGetLatestModelAsset(ctx: AzureCtx, name: string): Promise<ModelAsset> {
+    const model = await ctx.client.modelContainers.get(ctx.resourceGroup, ctx.workspaceName, name);
 
     return {
         name: model?.name,

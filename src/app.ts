@@ -11,11 +11,11 @@ import { gateCreateTools } from "./agent/prepare-step";
 import { buildSystemPrompt } from "./agent/system-prompt";
 import { envConfig } from "./config/env_config";
 import { getAzureClient } from "./credentials";
+import { apiAuth } from "./middleware/auth";
 import { chatRoute, getHealthRoute } from "./routes/openapi_routes";
 import { createAllTools } from "./tools/toolFactory";
 import { describeUploads, readUploads } from "./uploads/uploads";
 import { MAX_BODY_BYTES } from "./uploads/uploads";
-import { apiAuth } from "./middleware/auth";
 
 type AppEnv = StructuredLoggerEnv<pino.Logger> & {
     Variables: {
