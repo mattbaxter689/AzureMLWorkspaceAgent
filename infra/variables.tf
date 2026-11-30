@@ -96,9 +96,10 @@ variable "max_replicas" {
 }
 
 # ---- CI ----
-variable "github_repo" {
-  type    = string
-  default = "mattbaxter689/AzureMLWorkspaceAgent"
+variable "github_repo_claim" {
+  type        = string
+  description = "Repo as it appears in GitHub's OIDC subject: <owner>@<owner_id>/<repo>@<repo_id>"
+  default     = "mattbaxter689@58673661/AzureMLWorkspaceAgent@1407487140"
 }
 
 variable "github_branch" {
