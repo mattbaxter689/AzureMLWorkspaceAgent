@@ -9,6 +9,7 @@ RUN bun install --frozen-lockfile --production
 # Copy over information for the code to run
 FROM oven/bun:${BUN_VERSION}-slim
 WORKDIR /app
+# Specify that we are building the production node environment
 ENV NODE_ENV=production
 COPY --from=deps /app/node_modules ./node_modules
 COPY package.json tsconfig.json ./

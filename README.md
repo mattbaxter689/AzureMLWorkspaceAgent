@@ -11,18 +11,10 @@ way to grasp a better understanding of working with TypeScript, and it also remo
  
 SimpleWorkspaceAgent connects to an Azure ML workspace and exposes an API endpoint where you can ask questions about it. The agent uses an LLM together with tools that query the workspace, and returns an answer in plain language.
  
-<!-- TODO: Confirm/expand. Example questions the agent can answer: -->
- 
 **Example questions**
  
 - "What models are registered in my workspace?"
 - "What data assets exist in my workspace, and what are their versions?"
-
-*Questions I want to Enable*
-- "What jobs failed last week?"
-- "Can you create this data asset for me?"
-- "What environments are available and their latest versions"
-- "What compute clusters do we have?"
 
 ## Tech Stack
  
@@ -103,9 +95,6 @@ just run
  
 The server will start on `http://localhost:3000`
  
-## API Usage
-**Work in Progress** 
- 
 ## Development
  
 | Command | Description |
@@ -113,25 +102,21 @@ The server will start on `http://localhost:3000`
 | `bun install` | Install dependencies |:questions
 | `bun start` | Run the server (`bun run src/index.ts`) |
 | `just run` | Same as `bun start`, with `.env` loaded |
+
+## Azure Provisioning
+In order to be able to deploy the application to Azure Container Apps service, we need to provision all of the resources using terraform.
+
+In the [DEPLOY](https://github.com/mattbaxter689/AzureMLWorkspaceAgent/blob/master/DEPLOY.md) file walk through, it covers how to set up the terraform provisioning to first work with the application and ensure that you are able to access the resource first. Once that is complete, the application should be able to deploy to Azure Container Apps via the `deploy.yml` workflow
  
 
 ## To clean up
 - [ ] Remove all of the zod schemas and types that are for just names. Instead just declare them in the inputSchema
 
 ## Roadmap
-- [ ] Add data asset creation tool using YAML verifier and compute creation tool using YAML verifier
-- [ ] Update similarity search spec to be used in upload of data assets
-
 For better observability
 - [ ] Add better logging for tools called. Use drizzle to create SQLite database schema and to log tool calls
+- [ ] Fix the deploy.yml file for this application. Issues with accessing data
 - [ ] Add estimated cost per loop to log money used over time and per task
-
-For Development
-- [ ] Deploy to azure container apps
-
-## Out of Scope Future Updates
-These ideas are currently out of scope for the current project, but will be implemented once the initial scoping is complete:
-- [ ] Deploy application to Azure Container Apps service
 - [ ] Add evals for agent monitoring and ensuring consistent output
 - [ ] Create toolsets to batch different tools together, rather than having all tools at once. Also incorporate max steps for each of these. Use a smaller model to classify intent to choose the tools to be included in that current run
 - [ ] Add sqlite database to store tool calls and log requests along with estimated costs with drizzle
