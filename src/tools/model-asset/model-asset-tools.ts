@@ -21,6 +21,6 @@ export const createModelAssetTools = ({ azureCtx }: ToolDeps) => ({
             name: z.string().describe("The name of the model asset"),
         }),
         outputSchema: modelAssetSchema,
-        execute: (params) => handleGetLatestModelAsset(azureCtx, params),
+        execute: ({ name }) => handleGetLatestModelAsset(azureCtx, name),
     }),
 });
