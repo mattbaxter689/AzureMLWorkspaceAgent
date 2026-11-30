@@ -21,7 +21,7 @@ export async function nextDataVersion(ctx: AzureCtx, name: string): Promise<stri
 export async function createDataAssetFromUpload(
     ctx: AzureCtx,
     { spec, file }: ValidatedDataUpload,
-) {
+): Promise<string> {
     const ds = await ctx.client.datastores.get(
         ctx.resourceGroup,
         ctx.workspaceName,
@@ -34,7 +34,8 @@ export async function createDataAssetFromUpload(
     if (!accountName || !containerName)
         throw new Error("Default datastore is not an Azure Blob datastore");
 
-    const blobPath = `LocalUpload/agent/${spec.name}/${spec.version}/${file.name}`;
+    const version = await nextDataVersion(ctx, spec.name)
+    const blobPath = `LocalUpload/agent/${spec.name}/${version}/${file.name}`;
     const blobs = new BlobServiceClient(
         `https://${accountName}.blob.core.windows.net`,
         getCredential(),
@@ -48,7 +49,7 @@ export async function createDataAssetFromUpload(
         ctx.resourceGroup,
         ctx.workspaceName,
         spec.name,
-        spec.version,
+        version,
         {
             properties: {
                 dataType: "uri_file",
@@ -58,4 +59,6 @@ export async function createDataAssetFromUpload(
             },
         },
     );
+
+    return version;
 }
