@@ -15,6 +15,7 @@ import { chatRoute, getHealthRoute } from "./routes/openapi_routes";
 import { createAllTools } from "./tools/toolFactory";
 import { describeUploads, readUploads } from "./uploads/uploads";
 import { MAX_BODY_BYTES } from "./uploads/uploads";
+import { apiAuth } from "./middleware/auth";
 
 type AppEnv = StructuredLoggerEnv<pino.Logger> & {
     Variables: {
@@ -46,7 +47,7 @@ app.use(
         },
     }),
 );
-
+app.use("/api/*", apiAuth);
 app.use("/api/*", bodyLimit({ maxSize: MAX_BODY_BYTES }));
 
 // create endpoints for application
