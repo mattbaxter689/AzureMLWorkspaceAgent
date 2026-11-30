@@ -3,6 +3,31 @@
 Everything for the deployment lives in `infra/` (its own Terraform root, own state) and `.github/workflows/`.
 It only *references* your existing Azure ML workspace (by name) to grant the app access; it never manages it.
 
+## 0. Quick Setup
+If the subscription being used has never used Container Apps before, azure needs the resource provider enabled once. It's a subscription level step, so terraform should not manage it. Therefore, run the following **ONCE**
+
+```bash
+az provider register --namespace Microsoft.App --wait
+az provider register --namespace Microsoft.OperationalInsights --wait
+az provider register --namespace Microsoft.ContainerRegistry --wait
+```
+
+This will execute the commands, *waiting* until each subsequent step has finished. Once this is completed, running
+
+```bash
+az provider show -n Microsoft.App --query registrationState -o tsv
+```
+
+Should show **Registered**
+
+You also will need to get the correct role assignment for `app_storage`. You will need to run the following:
+
+```bash
+az ml workspace show -g <ml-rg> -n <ml-workspace> --query storage_account -o tsv
+```
+
+Making sure to specify your resource group and workspace name from Azure Machine Learning
+
 ## 1. First apply: everything except the app
 
 ```bash

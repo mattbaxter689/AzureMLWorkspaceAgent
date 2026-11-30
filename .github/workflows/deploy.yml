@@ -1,14 +1,14 @@
 name: Deploy
 
-on:
-  push:
-    branches: [master]
-    paths:
-      - "src/**"
-      - "package.json"
-      - "bun.lock"
-      - "Dockerfile"
-  workflow_dispatch:
+# on:
+#   push:
+#     branches: [master]
+#     paths:
+#       - "src/**"
+#       - "package.json"
+#       - "bun.lock"
+#       - "Dockerfile"
+#   workflow_dispatch:
 
 # One deploy at a time; never cancel one mid-flight
 concurrency:

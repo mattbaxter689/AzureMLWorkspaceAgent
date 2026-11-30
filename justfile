@@ -7,3 +7,11 @@ run:
 # Format code to match prettier specifications and organize imports
 format:
     bun run format
+
+# Check the format
+check:
+    bun run format:check
+
+# Perform a typecheck for the application
+typecheck:
+    bun run typecheck
