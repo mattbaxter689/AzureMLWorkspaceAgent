@@ -8,7 +8,10 @@
   },
   "scripts": {
     "start": "bun --watch run src/index.ts",
-    "format": "prettier --write \"src/**/*.ts\""
+    "format": "prettier --write \"src/**/*.ts\"",
+    "start:prod": "bun run src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "format:check": "prettier --check \"src/**/*.ts\""
   },
   "peerDependencies": {
     "typescript": "^7"
