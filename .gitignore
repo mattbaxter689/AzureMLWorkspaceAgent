@@ -37,3 +37,11 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
 zoo_compute.yaml
 compute-cluster.yml
+
+infra/terraform.tfvars
+infra/.terraform/
+*.tfstate*
+*.tfvars
+!*.tfvars.example
+crash.log
+

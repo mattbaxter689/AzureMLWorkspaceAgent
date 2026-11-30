@@ -1,7 +1,7 @@
 ARG BUN_VERSION=1.4
 
 #Install the dependencies as a builder
-FROM oven/bun:${BUN_VERSION}-slim as deps
+FROM oven/bun:${BUN_VERSION}-slim AS deps
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile --production
