@@ -45,3 +45,4 @@ infra/.terraform/
 !*.tfvars.example
 crash.log
 
+notes.md
