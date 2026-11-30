@@ -93,6 +93,12 @@ app.openapi(chatRoute, async (c) => {
     );
 });
 
+if (process.env.NODE_ENV !== "production") {
+    app.openAPIRegistry.registerComponent("securitySchemes", "Bearer", {
+        type: "http",
+        scheme: "bearer",
+    });
+}
 app.doc("/doc", { openapi: "3.0.0", info: { title: "Azure ML Agent API", version: "1.0.0" } });
 app.get("/swag", swaggerUI({ url: "/doc" }));
 
