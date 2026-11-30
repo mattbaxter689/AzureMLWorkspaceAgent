@@ -2,7 +2,6 @@
  
 A simple TypeScript agent, served via an HTTP API, that answers natural-language questions about your Azure Machine Learning workspace.
  
-> **Status:** 🚧 Work in progress
 
 **Why this project**: TypeScript has been interesting me more and more lately, and I saw the agent as a good
 way to grasp a better understanding of working with TypeScript, and it also removes the need to constantly check the Azure portal for updates on jobs and their statuses
@@ -30,22 +29,6 @@ SimpleWorkspaceAgent connects to an Azure ML workspace and exposes an API endpoi
 | Logging | [Pino](https://getpino.io) via `@hono/structured-logger` |
 | Config parsing | `yaml` |
 | Task runner | [just](https://github.com/casey/just) |
- 
-## Architecture
-**Work in Progress** 
- 
-### Agent tools
-**Work in Progress**
- 
-| Tool | Description |
-| --- | --- |
-| *TODO* | *e.g. list registered models* |
-| *TODO* | *e.g. list recent jobs and their status* |
-| *TODO* | *e.g. read blob/job output from storage* |
- 
-## Project Structure
-**Work in Progress**
-Will update once project is further along
  
 ## Prerequisites
  
