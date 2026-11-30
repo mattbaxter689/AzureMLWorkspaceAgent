@@ -5,17 +5,21 @@ import type { AzureCtx } from "../types";
 import type { ValidatedDataUpload } from "./data-asset-schemas";
 
 export async function nextDataVersion(ctx: AzureCtx, name: string): Promise<string> {
-    let highest = 0
+    let highest = 0;
 
     try {
-        for await (const v of ctx.client.dataVersions.list(ctx.resourceGroup, ctx.workspaceName, name)) {
-            if (v.name && /^\d+$/.test((v.name))) highest = Math.max(highest, Number(v.name))
+        for await (const v of ctx.client.dataVersions.list(
+            ctx.resourceGroup,
+            ctx.workspaceName,
+            name,
+        )) {
+            if (v.name && /^\d+$/.test(v.name)) highest = Math.max(highest, Number(v.name));
         }
     } catch (err) {
         if ((err as { statusCode?: number }).statusCode !== 404) throw err;
     }
 
-    return String(highest + 1)
+    return String(highest + 1);
 }
 
 export async function createDataAssetFromUpload(
@@ -34,7 +38,7 @@ export async function createDataAssetFromUpload(
     if (!accountName || !containerName)
         throw new Error("Default datastore is not an Azure Blob datastore");
 
-    const version = await nextDataVersion(ctx, spec.name)
+    const version = await nextDataVersion(ctx, spec.name);
     const blobPath = `LocalUpload/agent/${spec.name}/${version}/${file.name}`;
     const blobs = new BlobServiceClient(
         `https://${accountName}.blob.core.windows.net`,

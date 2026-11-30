@@ -3,10 +3,7 @@ import { z } from "zod";
 
 import type { ToolDeps } from "../types";
 import { handleGetLatestModelAsset, handleListModelAssets } from "./model-asset-handlers";
-import {
-    listModelAssetSchema,
-    modelAssetSchema,
-} from "./model-asset-schemas";
+import { listModelAssetSchema, modelAssetSchema } from "./model-asset-schemas";
 
 export const createModelAssetTools = ({ azureCtx }: ToolDeps) => ({
     listModelAssets: tool({
