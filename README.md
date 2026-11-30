@@ -59,8 +59,8 @@ Will update once project is further along
  
 - [Bun](https://bun.com) (project was created with v1.4.2)
 - An Azure subscription with an existing Azure ML workspace
-- Azure credentials available to `DefaultAzureCredential` (e.g. `az login`) — *TODO: confirm auth method*
-- An API key for your LLM provider *(TODO: confirm provider)*
+- Azure credentials available to `DefaultAzureCredential` (e.g. `az login`)
+- An API key for your LLM provider. This project uses Gemini
 - *(Optional)* [just](https://github.com/casey/just)
 ## Getting Started
  
@@ -71,8 +71,13 @@ git clone https://github.com/mattbaxter689/SimpleWorkspaceAgent.git
 cd SimpleWorkspaceAgent
 bun install
 ```
+
+### 2. Generate your API key
+```bash
+openssl rand -hex 32
+```
  
-### 2. Configure environment
+### 3. Configure environment
  
 ```bash
 cp .env.example .env
@@ -86,6 +91,7 @@ Then fill in `.env`:
 | `AZURE_RESOURCE_GROUP` | Resource group of the workspace |
 | `AZURE_WORKSPACE_NAME` | Name of the Azure ML workspace |
 | `GEMINI_API_KEY` | API key for Gemini |
+| `API_KEY` | API key to access the application personally |
  
 ### 4. Run
  
