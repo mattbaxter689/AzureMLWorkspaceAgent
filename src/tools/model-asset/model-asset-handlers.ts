@@ -1,5 +1,5 @@
 import type { AzureCtx } from "../types";
-import type { GetLatestModelAsset, ListModelAsset, ModelAsset } from "./model-asset-schemas";
+import type { ListModelAsset, ModelAsset } from "./model-asset-schemas";
 
 // Helper to detect auto-generated run IDs, UUIDs, or hashes
 function shouldExcludeModel(name: string): boolean {
@@ -42,12 +42,12 @@ export async function handleListModelAssets(ctx: AzureCtx): Promise<ListModelAss
 // Fetches information on a single specified asset in the workspace
 export async function handleGetLatestModelAsset(
     ctx: AzureCtx,
-    params: GetLatestModelAsset,
+    name: string,
 ): Promise<ModelAsset> {
     const model = await ctx.client.modelContainers.get(
         ctx.resourceGroup,
         ctx.workspaceName,
-        params.name,
+        name,
     );
 
     return {

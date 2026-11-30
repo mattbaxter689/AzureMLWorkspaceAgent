@@ -11,14 +11,6 @@ export const modelAssetSchema = z.object({
 // Tool output types
 export const listModelAssetSchema = z.array(modelAssetSchema);
 
-// Input Schemas for typing
-export const getLatestModelAssetSchema = z.object({
-    name: z.string().describe("The name of the model asset"),
-});
-
-// Input schemas for typing
-export type GetLatestModelAsset = z.infer<typeof getLatestModelAssetSchema>;
-
 // Output schemas for typing
 export type ListModelAsset = z.infer<typeof listModelAssetSchema>;
 export type ModelAsset = z.infer<typeof modelAssetSchema>;

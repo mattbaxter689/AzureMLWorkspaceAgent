@@ -1,13 +1,9 @@
 import { tool } from "ai";
 import { z } from "zod";
 
-import type { AzureCtx, ToolDeps } from "../types";
+import type { ToolDeps } from "../types";
 import { handleGetLatestModelAsset, handleListModelAssets } from "./model-asset-handlers";
-import {
-    getLatestModelAssetSchema,
-    listModelAssetSchema,
-    modelAssetSchema,
-} from "./model-asset-schemas";
+import { listModelAssetSchema, modelAssetSchema } from "./model-asset-schemas";
 
 export const createModelAssetTools = ({ azureCtx }: ToolDeps) => ({
     listModelAssets: tool({
@@ -20,9 +16,11 @@ export const createModelAssetTools = ({ azureCtx }: ToolDeps) => ({
 
     getLatestModelAsset: tool({
         description:
-            "Fetches information for the specified model asset in the current workspace. Do not use this for model assets",
-        inputSchema: getLatestModelAssetSchema,
+            "Fetches information for the specified model asset in the current workspace. Do not use this for data assets",
+        inputSchema: z.object({
+            name: z.string().describe("The name of the model asset"),
+        }),
         outputSchema: modelAssetSchema,
-        execute: (params) => handleGetLatestModelAsset(azureCtx, params),
+        execute: ({ name }) => handleGetLatestModelAsset(azureCtx, name),
     }),
 });

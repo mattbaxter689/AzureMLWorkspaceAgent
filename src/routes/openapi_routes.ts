@@ -25,6 +25,7 @@ const OptionalFile = (description: string) =>
 export const chatRoute = createRoute({
     method: "post",
     path: "/api/chat",
+    security: [{ Bearer: [] }],
     request: {
         body: {
             content: {

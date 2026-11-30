@@ -11,21 +11,23 @@ const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
 
 // Similarity scoring
 function levenshtein(a: string, b: string) {
+    // `!` is safe throughout: every index below is within 0..b.length by construction, but
+    // noUncheckedIndexedAccess can't prove that.
     const prev = Array.from({ length: b.length + 1 }, (_, j) => j);
     for (let i = 1; i <= a.length; i++) {
-        let diag = prev[0];
+        let diag = prev[0]!;
         prev[0] = i;
         for (let j = 1; j <= b.length; j++) {
-            const tmp = prev[j];
+            const tmp = prev[j]!;
             prev[j] = Math.min(
-                prev[j] + 1,
-                prev[j - 1] + 1,
+                prev[j]! + 1,
+                prev[j - 1]! + 1,
                 diag + (a[i - 1] === b[j - 1] ? 0 : 1),
             );
             diag = tmp;
         }
     }
-    return prev[b.length];
+    return prev[b.length]!;
 }
 
 export function similarity(a: string, b: string): number {

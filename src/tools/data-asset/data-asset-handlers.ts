@@ -66,10 +66,10 @@ export async function handleCreateDataAsset(
     const to_upload = parsed.value;
     const { spec } = to_upload;
 
-    await createDataAssetFromUpload(ctx, to_upload);
+    const version = await createDataAssetFromUpload(ctx, to_upload);
     return {
         created: true,
         name: spec.name,
-        note: "Data asset created. Note that if this was an already existing asset, it has had it's version auto-incremented",
+        note: `Data asset created as version ${version}`,
     };
 }

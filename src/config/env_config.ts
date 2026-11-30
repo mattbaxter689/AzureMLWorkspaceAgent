@@ -5,6 +5,7 @@ const envSchema = z.object({
     AZURE_RESOURCE_GROUP: z.string().min(1, "Resource Group is required"),
     AZURE_WORKSPACE_NAME: z.string().min(1, "Workspace Name is rquired"),
     GEMINI_API_KEY: z.string().min(1, "The Google API key"),
+    API_KEY: z.string().min(16, "Your API key to access the API")
 });
 
 const result = envSchema.safeParse(process.env);
