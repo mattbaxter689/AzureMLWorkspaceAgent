@@ -4,6 +4,20 @@ import { getCredential } from "../../credentials";
 import type { AzureCtx } from "../types";
 import type { ValidatedDataUpload } from "./data-asset-schemas";
 
+export async function nextDataVersion(ctx: AzureCtx, name: string): Promise<string> {
+    let highest = 0
+
+    try {
+        for await (const v of ctx.client.dataVersions.list(ctx.resourceGroup, ctx.workspaceName, name)) {
+            if (v.name && /^\d+$/.test((v.name))) highest = Math.max(highest, Number(v.name))
+        }
+    } catch (err) {
+        if ((err as { statusCode?: number }).statusCode !== 404) throw err;
+    }
+
+    return String(highest + 1)
+}
+
 export async function createDataAssetFromUpload(
     ctx: AzureCtx,
     { spec, file }: ValidatedDataUpload,
