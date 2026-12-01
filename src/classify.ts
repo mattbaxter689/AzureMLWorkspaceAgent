@@ -1,5 +1,5 @@
-import { generateText, Output, type LanguageModel } from "ai";
-import { z } from 'zod'
+import { type LanguageModel, Output, generateText } from "ai";
+import { z } from "zod";
 
 export const INTENTS = [
     "LOOKUP_ASSETS",
@@ -10,11 +10,18 @@ export const INTENTS = [
     "OTHER",
 ];
 
-export type Intent = (typeof INTENTS)[number]
+export type Intent = (typeof INTENTS)[number];
 
 const READ_TOOLS = [
-    "listDataAssets", "getLatestDataAsset", "listModelAssets", "getLatestModelAsset",
-    "findSimilarAssets", "listComputes", "getComputeStatus", "listJobs", "getJobStatus",
+    "listDataAssets",
+    "getLatestDataAsset",
+    "listModelAssets",
+    "getLatestModelAsset",
+    "findSimilarAssets",
+    "listComputes",
+    "getComputeStatus",
+    "listJobs",
+    "getJobStatus",
 ];
 
 export const TOOLS_BY_INTENT: Record<Intent, string[]> = {
@@ -36,11 +43,7 @@ export const TOOLS_BY_INTENT: Record<Intent, string[]> = {
         "createComputeFromSpec",
         "getComputeStatus",
     ],
-    CREATE_DATA_ASSET: [
-        "validateSpec",
-        "findSimilarAssets",
-        "createDataAssetFromSpec",
-    ],
+    CREATE_DATA_ASSET: ["validateSpec", "findSimilarAssets", "createDataAssetFromSpec"],
     OTHER: READ_TOOLS,
 };
 // Classify the intent of the question and free up 1 or more intents worth of tools
@@ -51,7 +54,9 @@ export async function classifyIntent(model: LanguageModel, prompt: string): Prom
             schema: z.object({
                 intents: z.array(z.enum(INTENTS)),
             }),
-        }), instructions: `Classify the request about an Azure ML workspace.
+        }),
+        instructions: `
+        Classify the request about an Azure ML workspace.
             LOOKUP_ASSETS: list or inspect model or data assets and versions.
             LOOKUP_COMPUTE: list or inspect compute clusters.
             JOBS: job status, failures, history.
@@ -61,7 +66,7 @@ export async function classifyIntent(model: LanguageModel, prompt: string): Prom
         prompt,
     });
 
-    return output.intents
+    return output.intents;
 }
 
 export function getToolsForIntents(intents: Intent[]): string[] {

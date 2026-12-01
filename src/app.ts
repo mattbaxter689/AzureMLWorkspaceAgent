@@ -9,6 +9,7 @@ import pino from "pino";
 
 import { gateCreateTools } from "./agent/prepare-step";
 import { buildSystemPrompt } from "./agent/system-prompt";
+import { TOOLS_BY_INTENT, classifyIntent, getToolsForIntents } from "./classify";
 import { envConfig } from "./config/env_config";
 import { getAzureClient } from "./credentials";
 import { apiAuth } from "./middleware/auth";
@@ -16,7 +17,6 @@ import { chatRoute, getHealthRoute } from "./routes/openapi_routes";
 import { createAllTools } from "./tools/toolFactory";
 import { describeUploads, readUploads } from "./uploads/uploads";
 import { MAX_BODY_BYTES } from "./uploads/uploads";
-import { classifyIntent, getToolsForIntents, TOOLS_BY_INTENT } from "./classify";
 
 type AppEnv = StructuredLoggerEnv<pino.Logger> & {
     Variables: {
@@ -53,6 +53,8 @@ app.use("/api/*", bodyLimit({ maxSize: MAX_BODY_BYTES }));
 
 // create endpoints for application
 app.openapi(getHealthRoute, (c) => {
+    c.var.logger.info("API healthy");
+
     return c.json(
         {
             status: "OK",
@@ -66,7 +68,7 @@ app.openapi(chatRoute, async (c) => {
     const { question, spec, data } = c.req.valid("form");
     const uploads = await readUploads({ spec, data });
 
-    c.var.logger.info("Received chat request")
+    c.var.logger.info("Received chat request");
 
     // create the context for tools
     const azureCtx = {
@@ -75,11 +77,11 @@ app.openapi(chatRoute, async (c) => {
         workspaceName: envConfig.AZURE_WORKSPACE_NAME,
     };
 
-    const prompt = question + describeUploads(uploads)
-    const intents = await classifyIntent(google("gemini-3.5-flash-lite"), prompt)
-    const allowed = getToolsForIntents(intents)
+    const prompt = question + describeUploads(uploads);
+    const intents = await classifyIntent(google("gemini-3.5-flash-lite"), prompt);
+    const allowed = getToolsForIntents(intents);
 
-    c.var.logger.info({ intents, allowed }, "Intent classified. Active tools available")
+    c.var.logger.info({ intents, allowed }, "Intent classified. Active tools available");
 
     // instantiate the tools here
     const tools = createAllTools({ azureCtx, uploads });
@@ -98,9 +100,7 @@ app.openapi(chatRoute, async (c) => {
 
     c.var.logger.info(
         {
-            toolsCalled: result.steps.flatMap((s) =>
-                s.toolCalls.map((t) => t.toolName),
-            ),
+            toolsCalled: result.steps.flatMap((s) => s.toolCalls.map((t) => t.toolName)),
         },
         "Agent execution completed",
     );
