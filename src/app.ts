@@ -16,7 +16,7 @@ import { chatRoute, getHealthRoute } from "./routes/openapi_routes";
 import { createAllTools } from "./tools/toolFactory";
 import { describeUploads, readUploads } from "./uploads/uploads";
 import { MAX_BODY_BYTES } from "./uploads/uploads";
-import { classifyIntent, TOOLS_BY_INTENT } from "./classify";
+import { classifyIntent, getToolsForIntents, TOOLS_BY_INTENT } from "./classify";
 
 type AppEnv = StructuredLoggerEnv<pino.Logger> & {
     Variables: {
@@ -66,6 +66,8 @@ app.openapi(chatRoute, async (c) => {
     const { question, spec, data } = c.req.valid("form");
     const uploads = await readUploads({ spec, data });
 
+    c.var.logger.info("Received chat request")
+
     // create the context for tools
     const azureCtx = {
         client: getAzureClient(),
@@ -74,8 +76,10 @@ app.openapi(chatRoute, async (c) => {
     };
 
     const prompt = question + describeUploads(uploads)
-    const intent = await classifyIntent(google("gemini-3.5-flash-lite"), prompt)
-    const allowed = TOOLS_BY_INTENT[intent]
+    const intents = await classifyIntent(google("gemini-3.5-flash-lite"), prompt)
+    const allowed = getToolsForIntents(intents)
+
+    c.var.logger.info({ intents, allowed }, "Intent classified. Active tools available")
 
     // instantiate the tools here
     const tools = createAllTools({ azureCtx, uploads });
@@ -91,6 +95,15 @@ app.openapi(chatRoute, async (c) => {
         stopWhen: stepCountIs(20),
         // prepareStep: gateCreateTools(Object.keys(tools)),
     });
+
+    c.var.logger.info(
+        {
+            toolsCalled: result.steps.flatMap((s) =>
+                s.toolCalls.map((t) => t.toolName),
+            ),
+        },
+        "Agent execution completed",
+    );
 
     return c.json(
         {

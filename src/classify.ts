@@ -1,4 +1,5 @@
 import { generateText, Output, type LanguageModel } from "ai";
+import { z } from 'zod'
 
 export const INTENTS = [
     "LOOKUP_ASSETS",
@@ -16,26 +17,41 @@ const READ_TOOLS = [
     "findSimilarAssets", "listComputes", "getComputeStatus", "listJobs", "getJobStatus",
 ];
 
-// Create the mapping of the category and the tools associated
 export const TOOLS_BY_INTENT: Record<Intent, string[]> = {
-    LOOKUP_ASSETS: ["listDataAssets", "getLatestDataAsset", "listModelAssets", "getLatestModelAsset", "findSimilarAssets"],
+    LOOKUP_ASSETS: [
+        "listDataAssets",
+        "getLatestDataAsset",
+        "listModelAssets",
+        "getLatestModelAsset",
+        "findSimilarAssets",
+    ],
     LOOKUP_COMPUTE: ["listComputes", "getComputeStatus"],
-    // system prompt says failure investigations must also check the compute
     JOBS: ["listJobs", "getJobStatus", "getComputeStatus"],
     CREATE_COMPUTE: [
-        "validateSpec", "checkComputeName", "assessComputeReuse", "checkComputeQuota",
-        "renameComputeInSpec", "createComputeFromSpec", "getComputeStatus",
+        "validateSpec",
+        "checkComputeName",
+        "assessComputeReuse",
+        "checkComputeQuota",
+        "renameComputeInSpec",
+        "createComputeFromSpec",
+        "getComputeStatus",
     ],
-    CREATE_DATA_ASSET: ["validateSpec", "findSimilarAssets", "createDataAssetFromSpec"],
-    OTHER: READ_TOOLS, // fallback: everything read-only, never create tools
+    CREATE_DATA_ASSET: [
+        "validateSpec",
+        "findSimilarAssets",
+        "createDataAssetFromSpec",
+    ],
+    OTHER: READ_TOOLS,
 };
-
 // Classify the intent of the question and free up 1 or more intents worth of tools
-export async function classifyIntent(model: LanguageModel, prompt: string): Promise<Intent> {
+export async function classifyIntent(model: LanguageModel, prompt: string): Promise<Intent[]> {
     const { output } = await generateText({
         model,
-        output: Output.choice({ options: INTENTS }),
-        instructions: `Classify the request about an Azure ML workspace.
+        output: Output.object({
+            schema: z.object({
+                intents: z.array(z.enum(INTENTS)),
+            }),
+        }), instructions: `Classify the request about an Azure ML workspace.
             LOOKUP_ASSETS: list or inspect model or data assets and versions.
             LOOKUP_COMPUTE: list or inspect compute clusters.
             JOBS: job status, failures, history.
@@ -44,5 +60,18 @@ export async function classifyIntent(model: LanguageModel, prompt: string): Prom
             OTHER: anything else or unclear.`,
         prompt,
     });
-    return output;
+
+    return output.intents
+}
+
+export function getToolsForIntents(intents: Intent[]): string[] {
+    const tools = new Set<string>();
+
+    for (const intent of intents) {
+        const intentTools = TOOLS_BY_INTENT[intent] ?? [];
+
+        intentTools.forEach((tool) => tools.add(tool));
+    }
+
+    return [...tools];
 }
