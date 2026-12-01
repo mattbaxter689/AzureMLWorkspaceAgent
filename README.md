@@ -215,13 +215,14 @@ all of the time incurring costs, even though we have specified a scale-down appr
 
 ## Roadmap
 
+### Currently implementing:
+- Investigate job failures more deeply by retrieving relevant error logs. (pull the actual failure logs from the run)
+
+### Investigate more:
 Current ideas and follow-up work:
 
 - Improve observability, including structured tool-call logging and request history. (using sqlite and drizzle for ORM)
-- Estimate and record model usage costs per request or agent loop.
 - Add evals to monitor agent behavior and response consistency.
-- Introduce toolsets or intent-based tool selection instead of exposing every tool on each request, with appropriate step limits. (small classification of tools beforehand, then separate out tools)
-- Investigate job failures more deeply by retrieving relevant error logs. (pull the actual failure logs from the run)
 - Explore compute-cluster similarity checks to help identify reusable resources. (similar to data asset similarity)
 - Revisit human approval for compute and data-asset creation. (More of a nice to have at this point in time)
 
