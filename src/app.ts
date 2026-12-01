@@ -16,6 +16,7 @@ import { chatRoute, getHealthRoute } from "./routes/openapi_routes";
 import { createAllTools } from "./tools/toolFactory";
 import { describeUploads, readUploads } from "./uploads/uploads";
 import { MAX_BODY_BYTES } from "./uploads/uploads";
+import { classifyIntent, TOOLS_BY_INTENT } from "./classify";
 
 type AppEnv = StructuredLoggerEnv<pino.Logger> & {
     Variables: {
@@ -72,14 +73,20 @@ app.openapi(chatRoute, async (c) => {
         workspaceName: envConfig.AZURE_WORKSPACE_NAME,
     };
 
+    const prompt = question + describeUploads(uploads)
+    const intent = await classifyIntent(google("gemini-3.5-flash-lite"), prompt)
+    const allowed = TOOLS_BY_INTENT[intent]
+
     // instantiate the tools here
     const tools = createAllTools({ azureCtx, uploads });
 
+    // Still pass all the tools, but restrict what is active in the space
     const result = await generateText({
         model: google("gemini-3.5-flash-lite"),
         instructions: buildSystemPrompt("oneShot"),
-        prompt: question + describeUploads(uploads),
-        tools: tools,
+        prompt,
+        tools,
+        activeTools: allowed,
         maxRetries: 3,
         stopWhen: stepCountIs(20),
         // prepareStep: gateCreateTools(Object.keys(tools)),
