@@ -2,7 +2,7 @@ import { AzureMachineLearningServicesManagementClient } from "@azure/arm-machine
 import { DefaultAzureCredential } from "@azure/identity";
 import type { Logger } from "pino";
 
-import { envConfig } from "./config/env_config";
+import { envConfig } from "./config/env-config";
 
 let clientInstance: AzureMachineLearningServicesManagementClient | null = null;
 
