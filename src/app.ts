@@ -5,11 +5,12 @@ import { swaggerUI } from "@hono/swagger-ui";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { generateText, stepCountIs } from "ai";
 import { bodyLimit } from "hono/body-limit";
+import { requestId } from 'hono/request-id';
 import pino from "pino";
 
 import { gateCreateTools } from "./agent/prepare-step";
 import { buildSystemPrompt } from "./agent/system-prompt";
-import { TOOLS_BY_INTENT, classifyIntent, getToolsForIntents } from "./classify";
+import { classifyIntent, getToolsForIntents } from "./classify";
 import { envConfig } from "./config/env_config";
 import { getAzureClient } from "./credentials";
 import { apiAuth } from "./middleware/auth";
@@ -32,9 +33,11 @@ const google = createGoogle({
 });
 
 // implement logger for application
+// Use a per request id to identify anything belonging to the same request
+app.use(requestId())
 app.use(
     structuredLogger({
-        createLogger: () => rootLogger,
+        createLogger: (c) => rootLogger.child({ requestId: c.var.requestId }),
         onResponse: (logger, c, elapsedMs) => {
             logger.info(
                 {
