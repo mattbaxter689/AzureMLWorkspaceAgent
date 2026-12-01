@@ -11,13 +11,14 @@ import pino from "pino";
 import { gateCreateTools } from "./agent/prepare-step";
 import { buildSystemPrompt } from "./agent/system-prompt";
 import { classifyIntent, getToolsForIntents } from "./classify";
-import { envConfig } from "./config/env_config";
+import { envConfig } from "./config/env-config";
 import { getAzureClient } from "./credentials";
 import { apiAuth } from "./middleware/auth";
-import { chatRoute, getHealthRoute } from "./routes/openapi_routes";
+import { chatRoute, getHealthRoute } from "./routes/openapi-routes";
 import { createAllTools } from "./tools/toolFactory";
 import { describeUploads, readUploads } from "./uploads/uploads";
 import { MAX_BODY_BYTES } from "./uploads/uploads";
+import { calculateTokenCost } from "./cost";
 
 type AppEnv = StructuredLoggerEnv<pino.Logger> & {
     Variables: {
@@ -103,6 +104,11 @@ app.openapi(chatRoute, async (c) => {
 
     c.var.logger.info(
         {
+            inputTokenUsage: result.usage["inputTokens"],
+            outputTokenUsage: result.usage["outputTokens"],
+            totalRunCost: calculateTokenCost(result.usage["inputTokens"] ?? 0, result.usage["outputTokens"] ?? 0),
+            steps: result.steps.length,
+            finishReason: result.finishReason,
             toolsCalled: result.steps.flatMap((s) => s.toolCalls.map((t) => t.toolName)),
         },
         "Agent execution completed",
