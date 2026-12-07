@@ -222,7 +222,6 @@ all of the time incurring costs, even though we have specified a scale-down appr
 Current ideas and follow-up work:
 
 - Improve observability, including structured tool-call logging and request history. (using sqlite and drizzle for ORM)
-- Add evals to monitor agent behavior and response consistency.
 - Explore compute-cluster similarity checks to help identify reusable resources. (similar to data asset similarity)
 - Revisit human approval for compute and data-asset creation. (More of a nice to have at this point in time)
 
