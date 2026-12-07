@@ -5,10 +5,11 @@ import { swaggerUI } from "@hono/swagger-ui";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { generateText, stepCountIs } from "ai";
 import { bodyLimit } from "hono/body-limit";
-import { requestId } from 'hono/request-id';
+import { requestId } from "hono/request-id";
 import pino from "pino";
 
 import { gateCreateTools } from "./agent/prepare-step";
+import { AGENT_MODEL_ID, runAgent } from "./agent/run-agent";
 import { buildSystemPrompt } from "./agent/system-prompt";
 import { classifyIntent, getToolsForIntents } from "./classify";
 import { envConfig } from "./config/env-config";
@@ -18,7 +19,6 @@ import { chatRoute, getHealthRoute } from "./routes/openapi-routes";
 import { createAllTools } from "./tools/toolFactory";
 import { describeUploads, readUploads } from "./uploads/uploads";
 import { MAX_BODY_BYTES } from "./uploads/uploads";
-import { AGENT_MODEL_ID, runAgent } from "./agent/run-agent";
 
 type AppEnv = StructuredLoggerEnv<pino.Logger> & {
     Variables: {
@@ -35,7 +35,7 @@ const google = createGoogle({
 
 // implement logger for application
 // Use a per request id to identify anything belonging to the same request
-app.use(requestId())
+app.use(requestId());
 app.use(
     structuredLogger({
         createLogger: (c) => rootLogger.child({ requestId: c.var.requestId }),
@@ -95,14 +95,14 @@ app.openapi(chatRoute, async (c) => {
         tools,
         prompt,
         allowed,
-    })
+    });
 
     c.var.logger.info(
         {
             totalRunCost: totalRunCost,
             steps: stepLength,
             finishReason: finishReason,
-            toolCalls: toolCalls
+            toolCalls: toolCalls,
         },
         "Agent execution completed",
     );
@@ -110,7 +110,7 @@ app.openapi(chatRoute, async (c) => {
     return c.json(
         {
             answer: answer,
-            toolsCalled: toolCalls
+            toolsCalled: toolCalls.map((t) => t.name),
         },
         200,
     );

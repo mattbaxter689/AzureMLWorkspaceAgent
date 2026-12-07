@@ -6,7 +6,6 @@ import { buildSystemPrompt } from "./system-prompt";
 export const AGENT_MODEL_ID = "gemini-3.5-flash-lite";
 export const MAX_AGENT_STEPS = 20;
 
-
 interface RunAgentArgs<TOOLS extends ToolSet> {
     model: LanguageModel;
     tools: TOOLS;
@@ -36,8 +35,10 @@ export async function runAgent<TOOLS extends ToolSet>({
         toolCalls: result.steps.flatMap((s) =>
             s.toolCalls.map((t) => ({ name: t.toolName, input: t.input })),
         ),
-        totalRunCost: calculateTokenCost(result.usage["inputTokens"] ?? 0, result.usage["outputTokens"] ?? 0),
-        stepLength: result.steps.length
+        totalRunCost: calculateTokenCost(
+            result.usage["inputTokens"] ?? 0,
+            result.usage["outputTokens"] ?? 0,
+        ),
+        stepLength: result.steps.length,
     };
 }
-
