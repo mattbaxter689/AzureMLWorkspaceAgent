@@ -18,7 +18,7 @@ import { chatRoute, getHealthRoute } from "./routes/openapi-routes";
 import { createAllTools } from "./tools/toolFactory";
 import { describeUploads, readUploads } from "./uploads/uploads";
 import { MAX_BODY_BYTES } from "./uploads/uploads";
-import { calculateTokenCost } from "./cost";
+import { AGENT_MODEL_ID, runAgent } from "./agent/run-agent";
 
 type AppEnv = StructuredLoggerEnv<pino.Logger> & {
     Variables: {
@@ -90,34 +90,27 @@ app.openapi(chatRoute, async (c) => {
     // instantiate the tools here
     const tools = createAllTools({ azureCtx, uploads });
 
-    // Still pass all the tools, but restrict what is active in the space
-    const result = await generateText({
-        model: google("gemini-3.5-flash-lite"),
-        instructions: buildSystemPrompt("oneShot"),
-        prompt,
+    const { answer, finishReason, toolCalls, totalRunCost, stepLength } = await runAgent({
+        model: google(AGENT_MODEL_ID),
         tools,
-        activeTools: allowed,
-        maxRetries: 3,
-        stopWhen: stepCountIs(20),
-        // prepareStep: gateCreateTools(Object.keys(tools)),
-    });
+        prompt,
+        allowed,
+    })
 
     c.var.logger.info(
         {
-            inputTokenUsage: result.usage["inputTokens"],
-            outputTokenUsage: result.usage["outputTokens"],
-            totalRunCost: calculateTokenCost(result.usage["inputTokens"] ?? 0, result.usage["outputTokens"] ?? 0),
-            steps: result.steps.length,
-            finishReason: result.finishReason,
-            toolsCalled: result.steps.flatMap((s) => s.toolCalls.map((t) => t.toolName)),
+            totalRunCost: totalRunCost,
+            steps: stepLength,
+            finishReason: finishReason,
+            toolCalls: toolCalls
         },
         "Agent execution completed",
     );
 
     return c.json(
         {
-            answer: result.text,
-            toolsCalled: result.steps.flatMap((s) => s.toolCalls.map((t) => t.toolName)),
+            answer: answer,
+            toolsCalled: toolCalls
         },
         200,
     );
